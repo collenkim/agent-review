@@ -124,7 +124,7 @@ test('capabilities keep legacy contracts separate from evidence review and live 
   assert.deepEqual(capabilities.requestVersions, [1, 2]);
   assert.deepEqual(capabilities.review.executionVersions, [2]);
   assert.equal(capabilities.review.liveQualityValidated, false);
-  assert.equal(capabilities.integrations.codeAgent, false);
+  assert.equal(capabilities.integrations.codeAgent, true);
 });
 
 test('checked-in plan and implementation evidence examples are reproducible without models', () => {

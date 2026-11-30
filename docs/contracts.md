@@ -85,4 +85,12 @@ OS 읽기 성공은 업무 권한 부여가 아니다. 호출자의 허용 목�
 
 실행 봉투는 schema: agent-review.execution, schemaVersion: 2이며 reviewPolicyVersion·origin·modelCalled·verification·execution·assessment·assessmentHash·result·acceptance: pending을 갖는다. 모델은 agent-review.assessment v1의 기준별 설명·인용·지적·질문을 반환하고 워커가 최종 판정을 계산한다. 입력 부족이면 execution은 null이며 모델을 호출하지 않는다. 호스트가 요청 연결과 resultId를 붙인 정식 result는 기존 v2를 유지한다. 최신 배정 수신 검사·CAS 저장·사용자 승인·기존 리뷰 게이트는 호출자가 수행한다.
 
-기존 결과/수신 명령은 평가서 내용을 검사하지 않는다. 이전 실행 봉투 v1을 근거 검증 완료로 취급하지 않는다. 새 소비자는 실행 봉투 v2의 평가서 재검사와 파생 payload/result 일치 검사를 추가해야 한다. 실행 기록의 inputHash는 verificationInputHash(request)로 계산한다. 이는 result.inputHash인 requestHash(request)와 다른 용도다.
+기존 결과/수신 명령은 평가서 내용을 검사하지 않는다. 이전 실행 봉투 v1을 근거 검증 완료로 취급하지 않는다. 새 소비자는 prepareExecutionAcceptance로 실행 봉투 v2의 평가서·파생 payload/result·실행 기록을 재검사한다. 실행 기록의 inputHash는 verificationInputHash(request)로 계산한다. 이는 result.inputHash인 requestHash(request)와 다른 용도다.
+
+## 실행 봉투 수신
+
+prepare-dispatch <request.json> <policy.json>은 실제 파일을 검사하고 초기 delivery를 반환한다. 호출자가 배정 시 한 번만 저장한다.
+
+prepare-execution-acceptance <request.json> <execution.json> <delivery-state.json> <policy.json>은 봉투 v2의 평가서·원문·검증 자료·파생 결과·실행 ID·host metadata·현재 역할 지침의 promptHash/outputHash를 대조한다. CLI execute의 status/validation 표시 필드는 제거한 봉투를 입력한다. 반환은 status: eligible, validation: execution-evidence-delivery, expectedRevision/expectedStateHash/nextState, envelopeHash/result/assessment다. 영수증 resultHash는 실행 봉투 전체의 contentHash다. 기존 result-only 수신과 혼용하지 않는다.
+
+code-agent가 직접 호출한 응답이라는 신뢰 경계를 유지한다. 봉투 자체는 실행 인증 서명이 아니다. 모델 없는 input-check는 준비 부족 평가와 완전히 일치해야 한다. needs-context도 수신할 수 있으나 게이트 완료가 아니다. 이전 봉투·취소·교체·중복·충돌과 수신 직전 파일 변경을 거부한다.

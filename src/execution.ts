@@ -19,6 +19,14 @@ export function verifyAssessment(input: unknown, assessment: unknown, policy: un
   const evaluated = evaluateAssessment(reviewContext(request, captured.documents), assessment);
   return { reviewPolicyVersion: 1, verification: captured.verification, ...evaluated };
 }
+export function reviewJob(request: ReturnType<typeof currentRequest>, context: ReturnType<typeof reviewContext>, documents: ReturnType<typeof captureContext>['documents']) {
+  const roleFile = request.kind === 'plan' ? 'plan-review' : 'implementation-review';
+  const role = readFileSync(new URL('../../roles/' + roleFile + '.md', import.meta.url), 'utf8');
+  const policyInstructions = readFileSync(new URL('../../roles/evidence-policy.md', import.meta.url), 'utf8');
+  return { instructions: role + '\n\n' + policyInstructions,
+    input: { request, reviewPolicyVersion: 1, documents: documents.map(({ text, ...reference }) => ({ ...reference, lineStart: 1, lines: documentLines(text) })), verificationChecks: context.checks },
+    outputSchema: z.toJSONSchema(AssessmentSchema, { target: 'draft-7' }) };
+}
 export async function execute(input: unknown, policy: unknown, configValue: unknown, signal?: AbortSignal) {
   const request = currentRequest(input);
   const config = hostConfig(configValue);
@@ -31,18 +39,7 @@ export async function execute(input: unknown, policy: unknown, configValue: unkn
   if (context.gaps.length) {
     assessment = readinessAssessment(context);
   } else {
-    const roleFile = request.kind === 'plan' ? 'plan-review' : 'implementation-review';
-    const role = readFileSync(new URL('../../roles/' + roleFile + '.md', import.meta.url), 'utf8');
-    const policyInstructions = readFileSync(new URL('../../roles/evidence-policy.md', import.meta.url), 'utf8');
-    host = await executeJson(config, {
-      instructions: role + '\n\n' + policyInstructions,
-      input: {
-        request, reviewPolicyVersion: 1,
-        documents: captured.documents.map(({ text, ...reference }) => ({ ...reference, lineStart: 1, lines: documentLines(text) })),
-        verificationChecks: context.checks,
-      },
-      outputSchema: z.toJSONSchema(AssessmentSchema, { target: 'draft-7' }),
-    }, signal);
+    host = await executeJson(config, reviewJob(request, context, captured.documents), signal);
     assessment = host.output;
   }
   const evaluated = evaluateAssessment(context, assessment);

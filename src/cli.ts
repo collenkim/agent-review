@@ -2,6 +2,8 @@
 import { ArtifactError, verifyRequestArtifacts, verifyResultArtifacts, prepareVerifiedAcceptance } from './artifacts.js';
 import { RuntimeError, preflight } from '@code-agent/worker-runtime';
 import { ReviewError } from './review-schema.js';
+import { prepareExecutionAcceptance } from './acceptance.js';
+import { createDeliveryState } from './contracts.js';
 import { execute, verifyAssessment } from './execution.js';
 import { readFileSync } from 'node:fs';
 import { capabilities, ContractError, prepareAcceptance, validateRequest, validateResult } from './contracts.js';
@@ -15,7 +17,13 @@ async function run(args: string[]): Promise<number> {
       'prepare-acceptance <request.json> <result.json> <delivery-state.json>',
       'verify-request <request.json> <policy.json>', 'verify-result <request.json> <result.json> <policy.json>',
       'prepare-verified-acceptance <request.json> <result.json> <delivery-state.json> <policy.json>',
+      'prepare-dispatch <request.json> <policy.json>', 'prepare-execution-acceptance <request.json> <execution.json> <delivery-state.json> <policy.json>',
       'preflight <host.json>', 'execute <request.json> <policy.json> <host.json>', 'verify-assessment <request.json> <assessment.json> <policy.json>'] });
+  } else if (command === 'prepare-dispatch' && paths.length === 2) {
+    const request = readJson(paths[0]);
+    output({ status: 'prepared', delivery: createDeliveryState(request), verification: verifyRequestArtifacts(request, readJson(paths[1])) });
+  } else if (command === 'prepare-execution-acceptance' && paths.length === 4) {
+    output({ status: 'eligible', validation: 'execution-evidence-delivery', ...prepareExecutionAcceptance(readJson(paths[0]), readJson(paths[1]), readJson(paths[2]), readJson(paths[3])) });
   } else if (command === 'preflight' && paths.length === 1) {
     output({ status: 'ready', validation: 'host-version-only', ...await preflight(readJson(paths[0])) });
   } else if (command === 'verify-assessment' && paths.length === 3) {

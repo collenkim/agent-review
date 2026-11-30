@@ -13,11 +13,12 @@ function run(args: string[]) {
   assert.equal(result.stderr, '');
   return { code: result.status, value: JSON.parse(result.stdout) as Record<string, unknown> };
 }
-test('capabilities는 호스트 실행과 런타임 미연결 상태를 구분한다', () => {
+test('capabilities는 호스트 실행과 구현 리뷰 연결을 구분한다', () => {
   const result = run(['capabilities']);
   assert.equal(result.code, 0);
   assert.equal(result.value.modelExecution, true);
   assert.equal(result.value.validation, 'contract-only');
+  assert.deepEqual(result.value.codeAgentScopes, ['implementation-review']);
 });
 test('요청 예제를 검사하고 사용법·파일 오류를 구분한다', () => {
   assert.equal(run(['validate-request', 'examples/request.json']).code, 0);
