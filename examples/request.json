@@ -1,0 +1,52 @@
+{
+  "schema": "agent-review.request",
+  "schemaVersion": 1,
+  "requestId": "sample-review-1",
+  "projectId": "sample-project",
+  "kind": "implementation",
+  "subjectHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "본인 소유이며 취소 가능한 주문만 취소된다."
+    },
+    {
+      "id": "AC-2",
+      "description": "취소 거부 시 기존 주문 상태가 보존된다."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "req-1",
+      "projectId": "sample-project",
+      "kind": "requirements",
+      "path": "docs/requirements.md",
+      "revision": "synthetic-snapshot-1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "plan-1",
+      "projectId": "sample-project",
+      "kind": "plan",
+      "path": "docs/plan.json",
+      "revision": "synthetic-snapshot-1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "diff-1",
+      "projectId": "sample-project",
+      "kind": "diff",
+      "path": "evidence/change.diff",
+      "revision": "synthetic-snapshot-1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "test-1",
+      "projectId": "sample-project",
+      "kind": "verification",
+      "path": "evidence/test-results.json",
+      "revision": "synthetic-snapshot-1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

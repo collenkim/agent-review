@@ -1,0 +1,39 @@
+{
+  "name": "agent-review",
+  "version": "0.1.0",
+  "description": "계획·구현 독립 리뷰 에이전트",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.19.0 <25"
+  },
+  "bin": {
+    "agent-review": "dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "roles",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-concurrency=4 \"dist/tests/*.test.js\"",
+    "test:commit": "node --test scripts/git/commit-message.test.mjs"
+  },
+  "dependencies": {
+    "zod": "4.6.7",
+    "@code-agent/worker-contracts": "file:../code-agent/packages/worker-contracts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}

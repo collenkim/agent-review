@@ -1,0 +1,42 @@
+{
+  "schema": "agent-review.result",
+  "schemaVersion": 2,
+  "requestId": "sample-review-1",
+  "inputHash": "fbcd7e2437fb94b768a3e9be7bb12ba261a4c69c2c170b1dc7fe723fccc74ede",
+  "kind": "implementation",
+  "subjectHash": "da20db7e96a4c12f00d70d079ccc790a4e9dd5f9a233f1f7bcc24567dbf94028",
+  "status": "no-findings",
+  "checkedCriteria": [
+    "AC-1",
+    "AC-2"
+  ],
+  "findings": [],
+  "questions": [],
+  "projectId": "sample-project",
+  "resultId": "sample-result-1",
+  "binding": {
+    "owner": "code-agent",
+    "workId": "SAMPLE-1",
+    "target": "doc/work/SAMPLE-1",
+    "cycle": 1,
+    "requirementRevision": 1,
+    "taskId": "review:r1",
+    "dispatchId": "review:a5744723e184aa7aeb5528b322ed92d7c2db7e86925b0ff9b3b26a983a0f31c6",
+    "attempt": 1,
+    "upstream": {
+      "missionId": "mission-sample",
+      "taskId": "project-task-1",
+      "attemptId": "master-attempt-1",
+      "planVersion": 1
+    },
+    "subject": {
+      "kind": "implementation-review",
+      "round": 1,
+      "openedAt": "2026-11-29T01:00:00Z",
+      "treeHash": "sha256:aaaaaaaaaaaaaaaa",
+      "planHash": "sha256:bbbbbbbbbbbbbbbb",
+      "manifestHash": "sha256:cccccccccccccccc",
+      "baseCommit": "dddddddddddddddddddddddddddddddddddddddd"
+    }
+  }
+}

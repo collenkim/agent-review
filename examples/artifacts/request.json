@@ -1,0 +1,53 @@
+{
+  "schema": "agent-review.request",
+  "schemaVersion": 2,
+  "requestId": "sample-review-1",
+  "projectId": "sample-project",
+  "kind": "implementation",
+  "subjectHash": "da20db7e96a4c12f00d70d079ccc790a4e9dd5f9a233f1f7bcc24567dbf94028",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "본인 소유이며 취소 가능한 주문만 취소된다."
+    },
+    {
+      "id": "AC-2",
+      "description": "취소 거부 시 기존 주문 상태가 보존된다."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "input-1",
+      "projectId": "sample-project",
+      "kind": "requirements",
+      "path": "examples/artifacts/input.md",
+      "revision": "example-v1",
+      "sha256": "cde4538a8fd56dc4937126e50d56819c97f3cb27b4a569e104ff4ea3218c2afd"
+    }
+  ],
+  "binding": {
+    "owner": "code-agent",
+    "workId": "SAMPLE-1",
+    "target": "doc/work/SAMPLE-1",
+    "cycle": 1,
+    "requirementRevision": 1,
+    "taskId": "review:r1",
+    "dispatchId": "review:a5744723e184aa7aeb5528b322ed92d7c2db7e86925b0ff9b3b26a983a0f31c6",
+    "attempt": 1,
+    "upstream": {
+      "missionId": "mission-sample",
+      "taskId": "project-task-1",
+      "attemptId": "master-attempt-1",
+      "planVersion": 1
+    },
+    "subject": {
+      "kind": "implementation-review",
+      "round": 1,
+      "openedAt": "2026-11-29T01:00:00Z",
+      "treeHash": "sha256:aaaaaaaaaaaaaaaa",
+      "planHash": "sha256:bbbbbbbbbbbbbbbb",
+      "manifestHash": "sha256:cccccccccccccccc",
+      "baseCommit": "dddddddddddddddddddddddddddddddddddddddd"
+    }
+  }
+}
