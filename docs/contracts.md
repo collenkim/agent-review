@@ -17,9 +17,11 @@ binding·원본 매핑·수신 규약은 [공통 인계 계약](../../code-agent
 | verify-request <request.json> <policy.json> | v2 입력의 실제 파일·접근 범위·개정·SHA-256 검사 |
 | verify-result <request.json> <result.json> <policy.json> | 요청·결과 연결과 입력·산출물 파일 검사 |
 | prepare-verified-acceptance <request.json> <result.json> <delivery-state.json> <policy.json> | 현재 배정과 파일을 함께 검사한 수신 제안 |
+| preflight <host.json> | 호스트 버전만 확인, 모델 호출 없음 |
+| execute <request.json> <policy.json> <host.json> | v2 파일 검증·호스트 호출·출력 계약 검증, 파일·작업 상태 저장 없음 |
 | help | 명령 목록 |
 
-stdout은 JSON 하나다. 종료 코드는 성공 0, JSON·계약 오류 1, 사용법 오류 2, 파일 접근 오류 3이다. validate는 status: valid, validation: contract-only를 반환한다. prepare-acceptance는 status: eligible, validation: delivery-contract-only와 expectedRevision·expectedStateHash·nextState를 반환한다. 입력 파일은 수정하지 않는다.
+stdout은 JSON 하나다. 종료 코드는 성공 0, JSON·계약·호스트 실행 오류 1, 사용법 오류 2, 파일 접근 오류 3이다. validate는 status: valid, validation: contract-only를 반환한다. prepare-acceptance는 status: eligible, validation: delivery-contract-only와 expectedRevision·expectedStateHash·nextState를 반환한다. 입력 파일은 수정하지 않는다.
 
 ## 참조
 
@@ -62,7 +64,7 @@ validateResult는 주어진 요청·결과끼리만 대조한다. 오래된 쌍�
 
 오류 코드는 공통 계약의 binding-mismatch, input-mismatch, stale-request, inactive-dispatch, duplicate-result, conflicting-result, concurrent-update 등을 따른다. v1 수신·버전 혼용은 unsupported-handoff-version, 구조 오류는 CLI에서 invalid-contract다.
 
-해시는 실행 주체·업무적 정확성을 증명하지 않는다. 실제 파일 검사는 verifyRequestArtifacts·verifyResultArtifacts·prepareVerifiedAcceptance로 수행한다. 정책 발급·고정 스냅샷·실행 출처 확인·런타임 저장 연결은 호출자와 후속 실행 어댑터의 책임이다.
+해시는 실행 주체·업무적 정확성을 증명하지 않는다. 실제 파일 검사는 verifyRequestArtifacts·verifyResultArtifacts·prepareVerifiedAcceptance로 수행한다. 정책 발급·고정 스냅샷·실행 출처 확인·런타임 저장 연결은 호출자의 책임이다. 독립 실행 어댑터는 새 세션과 실행 기록을 관찰하지만 기존 런타임 수신·저장을 대신하지 않는다.
 
 ## 파일 검사와 수신
 
@@ -75,3 +77,9 @@ prepareVerifiedAcceptance(request, result, currentState, policy)는 파일 접�
 verify CLI는 status: verified, validation: artifact-content, 파일 검사와 수신을 함께 수행하는 CLI는 status: eligible, validation: delivery-and-artifact-content다. verification에는 요청·정책 해시, 참조·확인 바이트 수가 들어가며 본문·절대 루트는 반환하지 않는다. 참조 검증 실패는 종료 코드 1, JSON 인자 파일의 접근 실패는 3이다.
 
 OS 읽기 성공은 업무 권한 부여가 아니다. 호출자의 허용 목록과 OS 접근이 모두 충족되어야 한다. revision 허용 대조는 Git 커밋의 내용 증명이 아니다. 호출자는 검사부터 소비·수신까지 변경되지 않는 스냅샷을 제공한다. 전후 변경 감지는 OS 샌드박스나 원자적 디렉터리 탐색을 대신하지 않는다.
+
+## 호스트 실행
+
+설정·제한·실행 증거·오류는 [공통 실행 계약](../../code-agent/doc/worker-execution.md)을 따른다. execute는 v2만 받고 status: executed, validation: host-and-draft를 반환한다. preflight는 버전 검사이며 인증·모델 성공을 보장하지 않는다.
+
+실행 봉투는 schema: agent-review.execution, schemaVersion: 1이며 verification·execution·result·acceptance: pending을 갖는다. 모델은 판정 내용만 반환하고 호스트가 요청 연결과 resultId를 붙여 정식 v2 result를 검증한다. 최신 배정 수신 검사·CAS 저장·사용자 승인·기존 리뷰 게이트는 호출자가 수행한다.

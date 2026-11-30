@@ -51,8 +51,8 @@ function fixture(t: TestContext) {
 }
 const code = (expected: string) => (error: unknown) =>
   (error instanceof ArtifactError || error instanceof ContractError) && error.code === expected;
-test('file verification is opt-in and capabilities retain the unimplemented host status', () => {
-  assert.equal(capabilities.modelExecution, false);
+test('file verification remains read-only alongside optional host execution', () => {
+  assert.equal(capabilities.modelExecution, true);
   assert.equal(capabilities.artifactVerification.filesystemRead, true);
   assert.equal(capabilities.artifactVerification.filesystemWrite, false);
 });

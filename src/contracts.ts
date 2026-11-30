@@ -1,3 +1,4 @@
+import { executionCapabilities } from '@code-agent/worker-runtime';
 import { artifactCapabilities } from '@code-agent/worker-contracts/artifacts';
 import { z } from 'zod';
 import {
@@ -87,8 +88,9 @@ export function prepareAcceptance(input: unknown, output: unknown, current: unkn
 }
 export const capabilities = {
   ...v1.capabilities,
+  modelExecution: true, execution: executionCapabilities,
   requestVersions: [1, 2], resultVersions: [1, 2], acceptanceVersions: [2],
   deliveryStateVersion: 1,
   artifactVerification: artifactCapabilities,
-  commands: [...v1.capabilities.commands, 'prepare-acceptance', 'verify-request', 'verify-result', 'prepare-verified-acceptance'],
+  commands: [...v1.capabilities.commands, 'prepare-acceptance', 'verify-request', 'verify-result', 'prepare-verified-acceptance', 'preflight', 'execute'],
 } as const;

@@ -1,0 +1,10 @@
+{
+  "schema": "agent-worker.host",
+  "schemaVersion": 1,
+  "kind": "codex",
+  "executable": "C:/replace-with-your-installation/codex.exe",
+  "model": "replace-with-your-model-id",
+  "timeoutMs": 120000,
+  "maxPromptBytes": 262144,
+  "maxOutputBytes": 1048576
+}

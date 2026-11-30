@@ -1,17 +1,28 @@
 #!/usr/bin/env node
 import { ArtifactError, verifyRequestArtifacts, verifyResultArtifacts, prepareVerifiedAcceptance } from './artifacts.js';
+import { RuntimeError, preflight } from '@code-agent/worker-runtime';
+import { execute } from './execution.js';
 import { readFileSync } from 'node:fs';
 import { capabilities, ContractError, prepareAcceptance, validateRequest, validateResult } from './contracts.js';
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const output = (value: unknown) => process.stdout.write(JSON.stringify(value) + '\n');
-function run(args: string[]): number {
+async function run(args: string[]): Promise<number> {
   const [command, ...paths] = args;
   if ((command === undefined || command === 'help' || command === '--help') && !paths.length) {
     output({ commands: ['capabilities', 'validate-request <request.json>', 'validate-result <request.json> <result.json>',
       'prepare-acceptance <request.json> <result.json> <delivery-state.json>',
       'verify-request <request.json> <policy.json>', 'verify-result <request.json> <result.json> <policy.json>',
-      'prepare-verified-acceptance <request.json> <result.json> <delivery-state.json> <policy.json>'] });
+      'prepare-verified-acceptance <request.json> <result.json> <delivery-state.json> <policy.json>',
+      'preflight <host.json>', 'execute <request.json> <policy.json> <host.json>'] });
+  } else if (command === 'preflight' && paths.length === 1) {
+    output({ status: 'ready', validation: 'host-version-only', ...await preflight(readJson(paths[0])) });
+  } else if (command === 'execute' && paths.length === 3) {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
+    try { output({ status: 'executed', validation: 'host-and-draft', ...await execute(readJson(paths[0]), readJson(paths[1]), readJson(paths[2]), controller.signal) }); }
+    finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); }
   } else if (command === 'capabilities' && !paths.length) {
     output(capabilities);
   } else if (command === 'validate-request' && paths.length === 1) {
@@ -35,11 +46,11 @@ function run(args: string[]): number {
   return 0;
 }
 try {
-  process.exitCode = run(process.argv.slice(2));
+  process.exitCode = await run(process.argv.slice(2));
 } catch (error) {
   const fileError = ['ENOENT', 'EACCES', 'EPERM'].includes((error as NodeJS.ErrnoException).code ?? '');
   // 입력 본문과 파일 경로를 오류 메시지에 복사하지 않는다.
-  output({ status: 'error', code: (error instanceof ContractError || error instanceof ArtifactError) ? error.code : fileError ? 'input-unreadable' : 'invalid-contract',
-    message: (error instanceof ContractError || error instanceof ArtifactError) ? error.message : fileError ? '입력 파일을 읽을 수 없습니다.' : 'JSON 형식과 요청·결과의 연결을 확인하세요.' });
+  output({ status: 'error', code: (error instanceof ContractError || error instanceof ArtifactError || error instanceof RuntimeError) ? error.code : fileError ? 'input-unreadable' : 'invalid-contract',
+    message: (error instanceof ContractError || error instanceof ArtifactError || error instanceof RuntimeError) ? error.message : fileError ? '입력 파일을 읽을 수 없습니다.' : 'JSON 형식과 요청·결과의 연결을 확인하세요.' });
   process.exitCode = fileError ? 3 : 1;
 }

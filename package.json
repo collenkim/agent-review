@@ -30,7 +30,8 @@
   },
   "dependencies": {
     "zod": "4.6.7",
-    "@code-agent/worker-contracts": "file:../code-agent/packages/worker-contracts"
+    "@code-agent/worker-contracts": "file:../code-agent/packages/worker-contracts",
+    "@code-agent/worker-runtime": "file:../code-agent/packages/worker-runtime"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
