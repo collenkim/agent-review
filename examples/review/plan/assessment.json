@@ -1,0 +1,64 @@
+{
+  "schema": "agent-review.assessment",
+  "schemaVersion": 1,
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "outcome": "no-issue",
+      "explanation": "인용한 자료에서 기준과 계획 또는 구현·실행 기록의 대응을 확인했다.",
+      "evidence": [
+        {
+          "type": "lines",
+          "artifactId": "requirements",
+          "startLine": 1,
+          "endLine": 1,
+          "quote": "본인 소유이며 취소 가능한 주문만 취소한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "plan",
+          "startLine": 1,
+          "endLine": 2,
+          "quote": "소유자와 open 상태를 먼저 검사하고 조건을 만족할 때만 cancelled로 변경한다.\n타인 주문과 종료된 주문의 거부 경로에서 상태가 보존되는지 검증한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "tests",
+          "startLine": 1,
+          "endLine": 1,
+          "quote": "TC-1: 타인의 open 주문 취소를 요청하면 false와 원래 상태를 확인한다."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-2",
+      "outcome": "no-issue",
+      "explanation": "인용한 자료에서 기준과 계획 또는 구현·실행 기록의 대응을 확인했다.",
+      "evidence": [
+        {
+          "type": "lines",
+          "artifactId": "requirements",
+          "startLine": 2,
+          "endLine": 2,
+          "quote": "취소 거부 시 기존 주문 상태를 보존한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "plan",
+          "startLine": 1,
+          "endLine": 2,
+          "quote": "소유자와 open 상태를 먼저 검사하고 조건을 만족할 때만 cancelled로 변경한다.\n타인 주문과 종료된 주문의 거부 경로에서 상태가 보존되는지 검증한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "tests",
+          "startLine": 2,
+          "endLine": 2,
+          "quote": "TC-2: 종료된 주문 취소를 요청하면 false와 원래 상태를 확인한다."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "questions": []
+}

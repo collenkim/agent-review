@@ -1,0 +1,26 @@
+{
+  "schema": "agent-review.verification",
+  "schemaVersion": 1,
+  "subjectHash": "da20db7e96a4c12f00d70d079ccc790a4e9dd5f9a233f1f7bcc24567dbf94028",
+  "inputHash": "791ed12b4b89bd1293f86457e76eb477b49b106c10b191a144321478102a3013",
+  "checks": [
+    {
+      "id": "TC-1",
+      "criterionIds": [
+        "AC-1"
+      ],
+      "status": "FAIL",
+      "command": "synthetic-test TC-1",
+      "summary": "합성 기록: 타인 주문이 취소되어 소유자 검사를 충족하지 못함"
+    },
+    {
+      "id": "TC-2",
+      "criterionIds": [
+        "AC-2"
+      ],
+      "status": "PASS",
+      "command": "synthetic-test TC-2",
+      "summary": "합성 기록: 종료된 주문의 상태가 유지됨"
+    }
+  ]
+}

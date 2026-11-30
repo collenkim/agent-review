@@ -18,7 +18,8 @@ binding·원본 매핑·수신 규약은 [공통 인계 계약](../../code-agent
 | verify-result <request.json> <result.json> <policy.json> | 요청·결과 연결과 입력·산출물 파일 검사 |
 | prepare-verified-acceptance <request.json> <result.json> <delivery-state.json> <policy.json> | 현재 배정과 파일을 함께 검사한 수신 제안 |
 | preflight <host.json> | 호스트 버전만 확인, 모델 호출 없음 |
-| execute <request.json> <policy.json> <host.json> | v2 파일 검증·호스트 호출·출력 계약 검증, 파일·작업 상태 저장 없음 |
+| execute <request.json> <policy.json> <host.json> | v2 입력 준비·호스트 호출·근거 평가서 검사, 파일·작업 상태 저장 없음 |
+| verify-assessment <request.json> <assessment.json> <policy.json> | 실제 파일·실행 기록과 평가서 인용·판정 재검사, 모델 호출 없음 |
 | help | 명령 목록 |
 
 stdout은 JSON 하나다. 종료 코드는 성공 0, JSON·계약·호스트 실행 오류 1, 사용법 오류 2, 파일 접근 오류 3이다. validate는 status: valid, validation: contract-only를 반환한다. prepare-acceptance는 status: eligible, validation: delivery-contract-only와 expectedRevision·expectedStateHash·nextState를 반환한다. 입력 파일은 수정하지 않는다.
@@ -80,6 +81,8 @@ OS 읽기 성공은 업무 권한 부여가 아니다. 호출자의 허용 목�
 
 ## 호스트 실행
 
-설정·제한·실행 증거·오류는 [공통 실행 계약](../../code-agent/doc/worker-execution.md)을 따른다. execute는 v2만 받고 status: executed, validation: host-and-draft를 반환한다. preflight는 버전 검사이며 인증·모델 성공을 보장하지 않는다.
+설정·제한은 [공통 실행 계약](../../code-agent/doc/worker-execution.md), 근거·판정·별도 오류는 [근거 리뷰 정책](review-policy.md)을 따른다. execute는 v2 요청만 받는다. 모델 검토 시 status: executed / validation: review-evidence, 입력 부족 시 status: needs-context / validation: review-readiness다. preflight는 버전 검사이며 인증·모델 성공을 보장하지 않는다.
 
-실행 봉투는 schema: agent-review.execution, schemaVersion: 1이며 verification·execution·result·acceptance: pending을 갖는다. 모델은 판정 내용만 반환하고 호스트가 요청 연결과 resultId를 붙여 정식 v2 result를 검증한다. 최신 배정 수신 검사·CAS 저장·사용자 승인·기존 리뷰 게이트는 호출자가 수행한다.
+실행 봉투는 schema: agent-review.execution, schemaVersion: 2이며 reviewPolicyVersion·origin·modelCalled·verification·execution·assessment·assessmentHash·result·acceptance: pending을 갖는다. 모델은 agent-review.assessment v1의 기준별 설명·인용·지적·질문을 반환하고 워커가 최종 판정을 계산한다. 입력 부족이면 execution은 null이며 모델을 호출하지 않는다. 호스트가 요청 연결과 resultId를 붙인 정식 result는 기존 v2를 유지한다. 최신 배정 수신 검사·CAS 저장·사용자 승인·기존 리뷰 게이트는 호출자가 수행한다.
+
+기존 결과/수신 명령은 평가서 내용을 검사하지 않는다. 이전 실행 봉투 v1을 근거 검증 완료로 취급하지 않는다. 새 소비자는 실행 봉투 v2의 평가서 재검사와 파생 payload/result 일치 검사를 추가해야 한다. 실행 기록의 inputHash는 verificationInputHash(request)로 계산한다. 이는 result.inputHash인 requestHash(request)와 다른 용도다.

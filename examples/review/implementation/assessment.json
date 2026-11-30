@@ -1,0 +1,99 @@
+{
+  "schema": "agent-review.assessment",
+  "schemaVersion": 1,
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "outcome": "issue",
+      "explanation": "소유자를 검사하는 분기가 없고 연결된 합성 실행 기록도 실패를 보고한다.",
+      "evidence": [
+        {
+          "type": "lines",
+          "artifactId": "requirements",
+          "startLine": 1,
+          "endLine": 1,
+          "quote": "본인 소유이며 취소 가능한 주문만 취소한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "plan",
+          "startLine": 1,
+          "endLine": 2,
+          "quote": "소유자와 open 상태를 먼저 검사하고 조건을 만족할 때만 cancelled로 변경한다.\n타인 주문과 종료된 주문의 거부 경로에서 상태가 보존되는지 검증한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "code",
+          "startLine": 1,
+          "endLine": 5,
+          "quote": "export function cancel(order, user) {\n  if (order.status !== \"open\") return false;\n  order.status = \"cancelled\";\n  return true;\n}"
+        },
+        {
+          "type": "verification",
+          "artifactId": "verification",
+          "checkId": "TC-1"
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-2",
+      "outcome": "no-issue",
+      "explanation": "인용한 자료에서 기준과 계획 또는 구현·실행 기록의 대응을 확인했다.",
+      "evidence": [
+        {
+          "type": "lines",
+          "artifactId": "requirements",
+          "startLine": 2,
+          "endLine": 2,
+          "quote": "취소 거부 시 기존 주문 상태를 보존한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "plan",
+          "startLine": 1,
+          "endLine": 2,
+          "quote": "소유자와 open 상태를 먼저 검사하고 조건을 만족할 때만 cancelled로 변경한다.\n타인 주문과 종료된 주문의 거부 경로에서 상태가 보존되는지 검증한다."
+        },
+        {
+          "type": "lines",
+          "artifactId": "code",
+          "startLine": 1,
+          "endLine": 5,
+          "quote": "export function cancel(order, user) {\n  if (order.status !== \"open\") return false;\n  order.status = \"cancelled\";\n  return true;\n}"
+        },
+        {
+          "type": "verification",
+          "artifactId": "verification",
+          "checkId": "TC-2"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "blocking",
+      "criterionIds": [
+        "AC-1"
+      ],
+      "description": "취소 함수에 주문 소유자 검사가 없다.",
+      "impact": "다른 사용자가 open 주문의 상태를 cancelled로 변경할 수 있다.",
+      "recommendation": "상태 변경 전에 소유자를 확인하고 타인 주문의 거부·상태 보존을 검증한다.",
+      "evidence": [
+        {
+          "type": "lines",
+          "artifactId": "code",
+          "startLine": 1,
+          "endLine": 5,
+          "quote": "export function cancel(order, user) {\n  if (order.status !== \"open\") return false;\n  order.status = \"cancelled\";\n  return true;\n}"
+        },
+        {
+          "type": "verification",
+          "artifactId": "verification",
+          "checkId": "TC-1"
+        }
+      ]
+    }
+  ],
+  "questions": []
+}

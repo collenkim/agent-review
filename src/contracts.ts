@@ -1,3 +1,4 @@
+import { reviewCapabilities } from './review-schema.js';
 import { executionCapabilities } from '@code-agent/worker-runtime';
 import { artifactCapabilities } from '@code-agent/worker-contracts/artifacts';
 import { z } from 'zod';
@@ -90,7 +91,7 @@ export const capabilities = {
   ...v1.capabilities,
   modelExecution: true, execution: executionCapabilities,
   requestVersions: [1, 2], resultVersions: [1, 2], acceptanceVersions: [2],
-  deliveryStateVersion: 1,
+  deliveryStateVersion: 1, review: reviewCapabilities,
   artifactVerification: artifactCapabilities,
-  commands: [...v1.capabilities.commands, 'prepare-acceptance', 'verify-request', 'verify-result', 'prepare-verified-acceptance', 'preflight', 'execute'],
+  commands: [...v1.capabilities.commands, 'prepare-acceptance', 'verify-request', 'verify-result', 'prepare-verified-acceptance', 'preflight', 'execute', 'verify-assessment'],
 } as const;

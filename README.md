@@ -2,7 +2,7 @@
 
 계획과 구현을 독립적으로 검토하고 근거 있는 지적을 반환한다.
 
-역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. 기존 프로젝트의 자동 배정·게이트 연결과 실제 모델 품질 검증은 후속 작업이다. 기본 브랜치는 master다.
+역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 리뷰는 기준별 원문 인용과 현재 대상의 실행 기록을 검사해 판정을 계산한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. 기존 프로젝트의 자동 배정·게이트 연결과 실제 모델 품질 검증은 후속 작업이다. 기본 브랜치는 master다.
 
 ## 실행
 
@@ -28,6 +28,8 @@ code-agent를 형제 폴더에 체크아웃하고 공통 계약 → 실행 패�
 
 호스트 실행은 [실행 계약](../code-agent/doc/worker-execution.md)과 [수동 예제](examples/execution/README.md)를 따른다. preflight는 버전만 확인하며 execute는 실제 모델을 호출한다. 자동 시험은 모의 호스트를 사용한다.
 
+리뷰 동작은 [근거 리뷰 정책](docs/review-policy.md)을 따른다. 실제 파일과 합성 평가서로 [계획·구현 예제](examples/review/README.md)를 검사할 수 있다. 필수 자료 부족은 모델 호출 없이 needs-context로 반환한다.
+
 ## 구조
 
 - [작업 지침](AGENTS.md): 개발·커밋 규칙.
@@ -36,7 +38,9 @@ code-agent를 형제 폴더에 체크아웃하고 공통 계약 → 실행 패�
 - `roles/`: 역할별 입력·행동·출력 지침.
 - `src/contracts.ts`: 요청·결과 스키마와 연결 검사.
 - `src/cli.ts`: 계약·파일 검증과 호스트 실행 CLI.
-- `src/execution.ts`: 검증된 입력·역할·구조화 결과 연결.
+- `src/execution.ts`: 검증된 입력·역할·근거 평가서 연결.
+- `src/review-policy.ts`: 입력 준비·줄 인용·실행 증거·최종 판정.
+- `src/review-schema.ts`: 평가서·실행 기록 계약과 기능 정보.
 - `examples/request.json`: 합성 자료 기반 요청.
 - `tests/`: 계약·CLI 검사.
 
