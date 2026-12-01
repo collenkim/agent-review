@@ -98,4 +98,4 @@ verifyAssessment(request, assessment, policy)는 모델을 호출하지 않고 �
 
 [실행 예제](../examples/review/README.md)는 합성 평가서와 실제 파일을 대조한다. 자동 시험은 모의 호스트의 응답도 검사한다. 실제 모델의 결함 발견 능력·오탐률은 수동 평가가 필요하다. [검증 기록](../../code-agent/doc/reviews/2026-11-30-review-evidence-validation.md)에 이번 결과와 미실행 범위를 기록한다.
 
-기존 code-agent 리뷰 게이트·반영·승인 상태 연결은 다음 단계다. 이 프로젝트는 승인·완료 상태와 대상 코드를 수정하지 않는다.
+code-agent의 선택 어댑터가 계획·구현 리뷰 결과를 기존 게이트에 연결한다. [계획 critic](../../code-agent/doc/planning-worker.md)과 [구현 리뷰](../../code-agent/doc/review-worker.md)의 수신 계약을 따른다. 이 프로젝트는 승인·완료 상태와 대상 코드를 수정하지 않는다.

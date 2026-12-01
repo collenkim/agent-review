@@ -8,6 +8,8 @@ binding·원본 매핑·수신 규약은 [공통 인계 계약](../../code-agent
 
 요청·결과 v1과 v2를 검증한다. v1 예제와 해시는 유지한다. v2는 배정 연결이 필수이며 수신 검사는 v2만 지원한다. v1을 자동 승격하지 않는다.
 
+capabilities의 integrations.codeAgent는 true이며 codeAgentScopes는 plan-review·implementation-review다. 각각 명시적인 planning worker의 critic·review worker 경로를 뜻한다. 승인 권한이나 실제 모델 품질 검증을 의미하지 않는다.
+
 | 명령 | 동작 |
 |---|---|
 | capabilities | 역할·명령·계약 버전·모델 및 연동 구현 여부 |

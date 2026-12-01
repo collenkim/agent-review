@@ -92,7 +92,7 @@ export const capabilities = {
   integrations: { ...v1.capabilities.integrations, codeAgent: true },
   modelExecution: true, execution: executionCapabilities,
   requestVersions: [1, 2], resultVersions: [1, 2], acceptanceVersions: [2],
-  codeAgentScopes: ['implementation-review'],
+  codeAgentScopes: ['plan-review', 'implementation-review'],
   deliveryStateVersion: 1, review: reviewCapabilities,
   artifactVerification: artifactCapabilities,
   commands: [...v1.capabilities.commands, 'prepare-acceptance', 'verify-request', 'verify-result', 'prepare-verified-acceptance', 'preflight', 'execute', 'verify-assessment', 'prepare-dispatch', 'prepare-execution-acceptance'],

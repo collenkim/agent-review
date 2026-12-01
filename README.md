@@ -2,7 +2,7 @@
 
 계획과 구현을 독립적으로 검토하고 근거 있는 지적을 반환한다.
 
-역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 리뷰는 기준별 원문 인용과 현재 대상의 실행 기록을 검사해 판정을 계산한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. code-agent의 review worker 명령이 구현 리뷰를 배정·수신하여 기존 게이트에 연결한다. 계획 critic 연결과 실제 모델 품질 검증은 후속 작업이다. 기본 브랜치는 master다.
+역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 리뷰는 기준별 원문 인용과 현재 대상의 실행 기록을 검사해 판정을 계산한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. code-agent의 review worker는 구현 리뷰를, planning worker의 critic은 계획 검토를 배정·수신하여 기존 게이트에 연결한다. 실제 모델 품질 검증은 후속 작업이다. 기본 브랜치는 master다.
 
 ## 실행
 
@@ -50,4 +50,4 @@ code-agent를 형제 폴더에 체크아웃하고 공통 계약 → 실행 패�
 
 [docs/commit-convention.md](docs/commit-convention.md)를 따른다. 새 clone에서는 node scripts/git/install-commit-hooks.mjs로 로컬 훅과 템플릿을 설치한다. node --test scripts/git/commit-message.test.mjs로 검사한다.
 
-code-agent 연결 설정·수신·문서 복원은 [외부 구현 리뷰 연결](../code-agent/doc/review-worker.md)을 따른다. prepare-dispatch는 입력을 검사하고 초기 delivery를 반환하며, prepare-execution-acceptance는 실행 봉투 전체와 현재 수신 상태를 재검증한다. 이 명령들은 호출자 상태를 저장하지 않는다.
+code-agent 연결 설정·수신·문서 복원은 [외부 구현 리뷰 연결](../code-agent/doc/review-worker.md), 계획 critic의 지적·질문·교차 조건은 [외부 계획 워커](../code-agent/doc/planning-worker.md)를 따른다. prepare-dispatch는 입력을 검사하고 초기 delivery를 반환하며, prepare-execution-acceptance는 실행 봉투 전체와 현재 수신 상태를 재검증한다. 이 명령들은 호출자 상태를 저장하지 않는다.

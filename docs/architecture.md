@@ -8,14 +8,14 @@
 | agent-review | 계획과 구현의 독립 검토·추가 근거 요청 |
 | agent-knowledge | 출처·버전·상태가 있는 문서 검색 |
 
-code-agent는 개인 설정의 agent-review CLI를 review worker로 호출해 구현 리뷰를 기존 게이트에 연결한다. master-agent 직접 호출과 계획 critic 연결은 아직 없으며 해당 역할은 기존 위치에서 동작한다.
+code-agent는 개인 설정의 agent-review CLI를 review worker로 호출해 구현 리뷰를, planning worker의 critic으로 호출해 계획 검토를 기존 게이트에 연결한다. master-agent 직접 호출은 아직 없다.
 
 ## 내부 역할
 
 - `roles/plan-review.md`: 원문 요구와 계획·테스트 명세 대조.
 - `roles/implementation-review.md`: 코드·테스트 단언·실행 증거 검토.
 
-구현 리뷰 결과는 code-agent가 기존 F 지적 표로 변환하고 열린 지적·범위 밖 지적·교차 검증·사람 판단 게이트를 적용한다. 계획 critic은 계획 워커 연결 단계에서 옮긴다.
+구현 리뷰 결과는 code-agent가 기존 F 지적 표로 변환하고 열린 지적·범위 밖 지적·교차 검증·사람 판단 게이트를 적용한다. 계획 critic은 현재 계획·배정 해시와 기준별 평가를 대조해 근거·차단/권고 지적·질문으로 수신한다. 계획 파일을 수정하거나 자동 승인하지 않는다.
 
 ## 상태와 권한
 
@@ -31,12 +31,11 @@ agent-knowledge 검색 결과는 근거로 취급한다. 실행 증거나 완료
 
 ## 구현 상태와 후속 순서
 
-구현된 것은 역할 지침, v1/v2 계약, 공통 binding 변환, 배정·중복·취소·경합 검사와 실제 참조 파일 검증이다. code-agent/packages/worker-contracts의 공통 파일 검증기를 사용한다. 수신 상태·접근 정책·고정 스냅샷은 호출자가 소유한다. 독립 worker-runtime이 Codex·Claude 호출과 관찰 기록을 제공한다. execute는 검증한 UTF-8 바이트를 줄 자료로 전달한다. 리뷰 정책 v1이 필수 입력·현재 실행 기록·기준별 원문 인용을 검사하고 상태를 계산한다. 필수 근거가 없으면 모델을 호출하지 않고 질문을 반환한다. 구현 리뷰 런타임 연결은 [외부 리뷰 연결](../../code-agent/doc/review-worker.md)을 따르고 계획 연결과 실제 모델 품질 평가는 후속 작업이다.
+구현된 것은 역할 지침, v1/v2 계약, 공통 binding 변환, 배정·중복·취소·경합 검사와 실제 참조 파일 검증이다. code-agent/packages/worker-contracts의 공통 파일 검증기를 사용한다. 수신 상태·접근 정책·고정 스냅샷은 호출자가 소유한다. 독립 worker-runtime이 Codex·Claude 호출과 관찰 기록을 제공한다. execute는 검증한 UTF-8 바이트를 줄 자료로 전달한다. 리뷰 정책 v1이 필수 입력·현재 실행 기록·기준별 원문 인용을 검사하고 상태를 계산한다. 필수 근거가 없으면 모델을 호출하지 않고 질문을 반환한다. 구현 리뷰는 [외부 리뷰 연결](../../code-agent/doc/review-worker.md), 계획 critic은 [외부 계획 워커](../../code-agent/doc/planning-worker.md)를 따른다. 실제 모델 품질 평가는 후속 작업이다.
 
 1. 사람이 선택한 실제 모델로 실행 호환성·품질을 검증한다.
-2. 계획 워커의 산출물 발행과 critic 게이트를 연결한다.
-3. 기존 승인·입력 해시·검증 조건을 유지하며 단계별로 연결한다.
-4. 역할별 지식 검색·도구 정책·master 관측을 연결한다.
-5. 기존 역할과 비교하여 요구 누락·재작업·실행 시간·모델 비용을 측정한다.
+2. 선택 워커의 기본 담당 전환 여부를 결정하고 기존 승인·입력 해시·검증 조건을 유지한 전체 흐름을 검증한다.
+3. 역할별 지식 검색·도구 정책·master 관측을 연결한다.
+4. 기존 역할과 비교하여 요구 누락·재작업·실행 시간·모델 비용을 측정한다.
 
-배정 식별자·해시 매핑은 [공통 인계 계약](../../code-agent/doc/worker-handoff.md)에 정의했다. 구현 리뷰의 기존 표 변환·잠금 수신·영속 저장·게이트 연결은 code-agent가 소유한다. 계획 산출물의 변환·발행·게이트 연결은 후속 작업이다. 내부 JSON과 새 워커 JSON은 직접 호환하지 않는다.
+배정 식별자·해시 매핑은 [공통 인계 계약](../../code-agent/doc/worker-handoff.md)에 정의했다. 구현 리뷰의 기존 표 변환과 계획 critic의 지적·질문 변환, 잠금 수신·영속 저장·게이트 연결은 code-agent가 소유한다. [critic 검증](../../code-agent/doc/reviews/2026-12-02-planning-critic-validation.md)은 합성 호스트와 실제 CLI 범위에 한정한다. 내부 JSON과 새 워커 JSON은 직접 호환하지 않는다.
