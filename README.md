@@ -2,7 +2,7 @@
 
 계획과 구현을 독립적으로 검토하고 근거 있는 지적을 반환한다.
 
-역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 리뷰는 기준별 원문 인용과 현재 대상의 실행 기록을 검사해 판정을 계산한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. code-agent의 review worker는 구현 리뷰를, planning worker의 critic은 계획 검토를 배정·수신하여 기존 게이트에 연결한다. 실제 모델 품질 검증은 후속 작업이다. 기본 브랜치는 master다.
+역할 지침, v1/v2 계약, 파일 검증과 Codex·Claude 호스트 실행 CLI를 제공한다. 리뷰는 기준별 원문 인용과 현재 대상의 실행 기록을 검사해 판정을 계산한다. 실행 결과는 초안 또는 수신 대기 결과로 반환한다. code-agent의 review worker는 구현 리뷰를, planning worker의 critic은 계획 검토를 배정·수신하여 기존 게이트에 연결한다. [실제 모델 예제](examples/execution/README.md)로 소유자 검사 누락과 수정 후 재검토를 확인했다. 기본 브랜치는 master다.
 
 ## 실행
 
