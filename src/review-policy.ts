@@ -9,7 +9,7 @@ export interface ReviewContext {
   request: ReviewRequestV2;
   documents: ReviewDocument[];
   checks: Check[];
-  gaps: { question: string; reason: string }[];
+  gaps: { question: string; reason: string; criterionIds?: string[] }[];
 }
 const distinct = (values: string[]) => new Set(values).size === values.length;
 function fail(code: ConstructorParameters<typeof ReviewError>[0]): never { throw new ReviewError(code); }
@@ -43,25 +43,44 @@ export function reviewContext(request: ReviewRequestV2, documents: ReviewDocumen
   const checks: Check[] = [];
   if (request.kind === 'implementation') {
     const expectedInputHash = verificationInputHash(request);
-    for (const document of documents.filter(document => document.kind === 'verification')) {
-      let record: VerificationRecord | undefined;
-      try { record = VerificationRecordSchema.parse(JSON.parse(document.text)); } catch { /* 자료 부족으로 반환한다. */ }
-      if (!record || record.subjectHash !== request.subjectHash || record.inputHash !== expectedInputHash ||
-          !distinct(record.checks.map(check => check.id)) ||
-          record.checks.some(check => !distinct(check.criterionIds) || check.criterionIds.some(id => !criteria.has(id)))) {
-        gaps.push({ question: document.id + '의 현재 대상에 연결된 실행 기록을 제공해 주세요.',
-          reason: '실행 기록의 형식·대상 해시·기준 참조를 확인할 수 없습니다.' });
+    const records = documents.filter(document => document.kind === 'verification' && document.text.trim());
+    const invalid: string[] = [];
+    for (const document of records) {
+      let raw: unknown;
+      try { raw = JSON.parse(document.text); }
+      catch { invalid.push(document.id + ' · JSON 구문 오류'); continue; }
+      const parsed = VerificationRecordSchema.safeParse(raw);
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        const [key, index, field] = issue.path;
+        const value = key === 'checks' && typeof index === 'number' && (field === 'summary' || field === 'command')
+          ? (raw as VerificationRecord)?.checks?.[index]?.[field] : undefined;
+        const reason = typeof value === 'string' && value.length > 8192
+          ? '길이 초과 (' + value.length + '/8192자)' : '형식 오류';
+        invalid.push(document.id + ' · ' + issue.path.join('.') + ' ' + reason);
         continue;
+      }
+      const record = parsed.data;
+      if (record.subjectHash !== request.subjectHash || record.inputHash !== expectedInputHash) {
+        invalid.push(document.id + ' · 대상 해시 또는 입력 해시 불일치'); continue;
+      }
+      if (!distinct(record.checks.map(check => check.id))) {
+        invalid.push(document.id + ' · 실행 ID 중복'); continue;
+      }
+      if (record.checks.some(check => !distinct(check.criterionIds) || check.criterionIds.some(id => !criteria.has(id)))) {
+        invalid.push(document.id + ' · 알 수 없거나 중복된 수락 기준'); continue;
       }
       checks.push(...record.checks.map(check => ({ ...check, artifactId: document.id })));
     }
     if (checks.length > 256) fail('review-input-invalid');
-    for (const criterion of request.criteria) {
-      const relevant = checks.filter(check => check.criterionIds.includes(criterion.id));
-      if (!relevant.length || relevant.some(check => check.status === 'NOT_RUN' || check.status === 'SKIP')) {
-        gaps.push({ question: criterion.id + '의 실행 결과를 제공해 주세요.',
-          reason: '연결된 실행 기록이 없거나 미실행·생략 항목이 남아 있습니다.' });
-      }
+    if (invalid.length) {
+      gaps.push({ question: '현재 배정에 맞게 실행 기록을 다시 구성해 주세요.',
+        reason: invalid.slice(0, 10).join('\n') + (invalid.length > 10 ? '\n외 ' + (invalid.length - 10) + '건' : '') });
+    } else if (records.length) {
+      const missing = [...criteria].filter(id => !checks.some(check => check.criterionIds.includes(id)));
+      const pending = [...criteria].filter(id => checks.some(check => check.criterionIds.includes(id) && ['NOT_RUN', 'SKIP'].includes(check.status)));
+      if (missing.length) gaps.push({ criterionIds: missing, question: '누락된 기준의 실행 결과를 제공해 주세요.', reason: '연결된 실행 기록이 없습니다.' });
+      if (pending.length) gaps.push({ criterionIds: pending, question: '미실행 기준의 실행 결과를 제공해 주세요.', reason: '미실행·생략 항목이 남아 있습니다.' });
     }
   }
   if (gaps.length > 256) fail('review-input-invalid');
@@ -134,7 +153,8 @@ export function evaluateAssessment(context: ReviewContext, value: unknown) {
     const findings = assessment.findings.filter(finding => finding.criterionIds.includes(row.criterionId));
     const questions = assessment.questions.filter(question => question.criterionIds.includes(row.criterionId));
     if (row.outcome === 'needs-context') {
-      if (!questions.length) fail('review-verdict-conflict');
+      // 준비 검사는 위에서 전체 평가서를 대조했다. 관련 질문이 없는 기준도 검토 전이다.
+      if (!context.gaps.length && !questions.length) fail('review-verdict-conflict');
     } else {
       if (questions.length || !row.evidence.length || (row.outcome === 'issue') !== (findings.length > 0)) fail('review-verdict-conflict');
       if (row.outcome === 'no-issue') {

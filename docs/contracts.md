@@ -91,7 +91,7 @@ OS 읽기 성공은 업무 권한 부여가 아니다. 호출자의 허용 목�
 
 ## 실행 봉투 수신
 
-prepare-dispatch <request.json> <policy.json>은 실제 파일을 검사하고 초기 delivery를 반환한다. 호출자가 배정 시 한 번만 저장한다.
+prepare-dispatch <request.json> <policy.json>은 실제 파일을 검사하고 초기 delivery와 `promptBytes`를 반환한다. 호출자가 배정 시 한 번만 저장한다. `promptBytes`는 호스트 입력 JSON, 역할 지침과 출력 스키마의 UTF-8 바이트 합계다. 호출자는 배정 전에 호스트의 `maxPromptBytes`와 비교한다. 입력 검사만으로 질문을 만들 때는 null이다.
 
 prepare-execution-acceptance <request.json> <execution.json> <delivery-state.json> <policy.json>은 봉투 v2의 평가서·원문·검증 자료·파생 결과·실행 ID·host metadata·현재 역할 지침의 promptHash/outputHash를 대조한다. CLI execute의 status/validation 표시 필드는 제거한 봉투를 입력한다. 반환은 status: eligible, validation: execution-evidence-delivery, expectedRevision/expectedStateHash/nextState, envelopeHash/result/assessment다. 영수증 resultHash는 실행 봉투 전체의 contentHash다. 기존 result-only 수신과 혼용하지 않는다.
 

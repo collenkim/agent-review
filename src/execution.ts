@@ -27,6 +27,17 @@ export function reviewJob(request: ReturnType<typeof currentRequest>, context: R
     input: { request, reviewPolicyVersion: 1, documents: documents.map(({ text, ...reference }) => ({ ...reference, lineStart: 1, lines: documentLines(text) })), verificationChecks: context.checks },
     outputSchema: z.toJSONSchema(AssessmentSchema, { target: 'draft-7' }) };
 }
+/** 실제 호스트와 같은 포맷을 기준으로 배정 전 바이트 수를 반환한다. */
+export function dispatchSize(input: unknown, policy: unknown) {
+  const request = currentRequest(input);
+  const captured = captureContext(requestHash(request), request.artifacts, policy, 1024 * 1024);
+  const context = reviewContext(request, captured.documents);
+  if (context.gaps.length) return { verification: captured.verification, promptBytes: null };
+  const job = reviewJob(request, context, captured.documents);
+  return { verification: captured.verification, promptBytes: Buffer.byteLength(JSON.stringify(job.input)) +
+    Buffer.byteLength(job.instructions) + Buffer.byteLength(JSON.stringify(job.outputSchema)) };
+}
+
 export async function execute(input: unknown, policy: unknown, configValue: unknown, signal?: AbortSignal) {
   const request = currentRequest(input);
   const config = hostConfig(configValue);

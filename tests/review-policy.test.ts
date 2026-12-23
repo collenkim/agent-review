@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import { evaluateAssessment, readinessAssessment } from '../src/review-policy.js';
 import { ReviewError, AssessmentSchema } from '../src/review-schema.js';
 import { fixture } from './review-fixture.js';
+import { dispatchSize, reviewJob } from '../src/execution.js';
+
+test('dispatch size includes the instructions, structured documents and output schema', t => {
+  const f = fixture(t);
+  const context = f.context();
+  const job = reviewJob(context.request, context, context.documents);
+  const expected = [job.instructions, JSON.stringify(job.input), JSON.stringify(job.outputSchema)]
+    .reduce((sum, value) => sum + Buffer.byteLength(value), 0);
+  assert.equal(dispatchSize(f.request, f.policy).promptBytes, expected);
+  f.record.checks[0].status = 'NOT_RUN';
+  f.saveRecord();
+  assert.equal(dispatchSize(f.request, f.policy).promptBytes, null);
+});
 
 const error = (expected: string) => (value: unknown) => value instanceof ReviewError && value.code === expected;
 for (const kind of ['plan', 'implementation'] as const) {
@@ -113,6 +126,30 @@ test('FAIL cannot be hidden by PASS or downgraded to advisory', t => {
   f.assessment.findings[0].severity = 'blocking';
   assert.equal(evaluateAssessment(f.context(), f.assessment).payload.status, 'changes-requested');
 });
+test('요약 길이 초과와 실행 누락을 구분하고 질문을 해당 기준에만 연결한다', t => {
+  const f = fixture(t);
+  f.record.checks[0].summary = 'a'.repeat(8192);
+  f.saveRecord();
+  assert.equal(f.context().gaps.length, 0);
+  f.record.checks[0].summary += 'b';
+  f.saveRecord();
+  const invalid = readinessAssessment(f.context());
+  assert.equal(invalid.questions.length, 1);
+  assert.match(invalid.questions[0].reason, /checks\.0\.summary.*8193\/8192/);
+  f.record.checks[0].summary = '정상';
+  f.record.checks.pop();
+  f.saveRecord();
+  const context = f.context();
+  const partial = readinessAssessment(context);
+  assert.deepEqual(partial.questions[0].criterionIds, ['AC-2']);
+  assert.deepEqual(evaluateAssessment(context, partial).payload.checkedCriteria, []);
+  f.request.artifacts = f.request.artifacts.filter(a => a.kind !== 'verification');
+  f.sync();
+  const absent = readinessAssessment(f.context());
+  assert.equal(absent.questions.length, 1);
+  assert.deepEqual(absent.questions[0].criterionIds, ['AC-1', 'AC-2']);
+});
+
 test('stale, malformed, duplicate and unknown verification records become readiness gaps', t => {
   for (const scenario of ['stale', 'malformed', 'duplicate', 'unknown', 'uncovered']) {
     const f = fixture(t);

@@ -42,7 +42,7 @@ verificationInputHash는 검증된 v2 요청에서 verification 참조만 제외
 
 호출자는 실제 검증 결과를 현재 요청에 연결해 기록한다. 기존 code-agent 검증 JSON과 직접 호환하는 형식이 아니며 변환·신뢰 검사는 후속 런타임 연결에서 수행한다. 해시만 맞춰 오래된 기록을 새 대상의 실행 증거로 바꾸면 안 된다.
 
-- 모든 검증 파일이 유효한 형식·subjectHash·inputHash를 가져야 한다. 하나라도 잘못되면 입력 부족이다.
+- 실행 기록의 JSON 오류, 필드 형식, 대상·입력 해시 불일치, 실행 ID 중복과 기준 참조 오류는 `needs-context` 질문의 사유에서 구분한다. 잘못된 기록은 파일 ID와 함께 최대 10건까지 표시한다. command와 summary는 각각 8192자까지이며 초과 시 필드 경로와 실제 길이를 알린다.
 - checks는 파일당 최소 1개이며 전체 최대 256개다. 같은 파일의 check ID와 각 criterionIds는 중복할 수 없다. 기준은 요청에 있어야 한다.
 - 각 기준에 실행 항목이 있어야 한다. 하나라도 NOT_RUN/SKIP이 남으면 입력 부족이다. 실패는 실제로 실행한 결과이므로 FAIL만으로 모델 호출을 막지는 않는다.
 - PASS와 FAIL이 함께 있으면 FAIL을 지우지 않는다. 해당 기준과 실패 check를 인용하는 blocking finding이 필수다.
@@ -75,6 +75,8 @@ verificationInputHash는 검증된 v2 요청에서 verification 참조만 제외
 한 목록의 인용은 최대 32개, 줄 인용은 최대 80줄·8192자다. 공백·BOM 제거, 부분 문자열, 범위 밖 줄, 중복 인용, 알 수 없는 파일/check는 거부한다. 원시 파일 해시는 줄바꿈을 정규화하지 않고, quote 대조에만 LF를 사용한다. 같은 check ID가 다른 파일에 있으면 artifactId로 구분한다.
 
 ## 최종 판정과 결과
+
+누락과 미실행은 사유별로 묶고 해당 수락 기준만 질문의 `criterionIds`에 담는다. 자료 전체에 영향을 주는 오류는 모든 기준에 연결한다. 입력 검사에서 모델을 호출하지 않으면 나머지 기준도 검토 전으로 남는다. 질문과 기준을 함께 표시할 때는 실행 봉투의 `assessment.questions`와 `result.questions`를 ID로 연결한다. 지적의 줄 범위와 실행 항목 ID는 `assessment.findings[].evidence`에서 확인한다.
 
 우선순위는 needs-context → changes-requested → no-findings다. 하나라도 미확인 기준이 있으면 지적을 보존한 needs-context, 모든 기준을 검토하고 지적이 있으면 changes-requested, 모두 검토하고 지적이 없으면 no-findings다. advisory도 지적에 포함한다.
 
